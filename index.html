@@ -50,6 +50,7 @@
     opacity: 0;
     transform: scale(0.8);
     transition: all 1s ease;
+    padding: 0 20px;
   }
 
   #message.show {
@@ -59,21 +60,41 @@
   }
 
   #message img {
-    width: 200px;
-    margin-top: 20px;
+    width: 180px;
+    margin-top: 15px;
     border-radius: 10px;
-    box-shadow: 0 0 20px rgba(255,255,255,0.5);
+    box-shadow: 0 0 15px rgba(255,255,255,0.5);
   }
 
   #message h1 {
-    font-size: 2.5em;
+    font-size: 2em;
     margin: 0;
-    text-shadow: 0 0 15px #fff, 0 0 30px #ff69b4;
+    text-shadow: 0 0 10px #fff, 0 0 20px #ff69b4;
   }
 
   #message p {
-    font-size: 1.5em;
-    text-shadow: 0 0 10px #fff, 0 0 20px #ff69b4;
+    font-size: 1.2em;
+    text-shadow: 0 0 8px #fff, 0 0 15px #ff69b4;
+  }
+
+  #musicButton {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 30;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+  }
+
+  #musicButton:active {
+    transform: scale(0.9);
   }
 </style>
 </head>
@@ -88,7 +109,8 @@
   <img src="hoa.png" alt="Bó hoa tặng 2 chị">
 </div>
 
-<audio id="bgMusic" src="beo.mp3" autoplay loop></audio>
+<button id="musicButton">🎵</button>
+<audio id="bgMusic" src="beo.mp3" loop></audio>
 
 <script>
 // Intro effect
@@ -107,20 +129,24 @@ let fireworks = [];
 let particles = [];
 let stars = [];
 
-// Star background
-for(let i=0;i<200;i++){
-  stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,radius:Math.random()*1.5+0.5,alpha:Math.random(),delta:Math.random()*0.02+0.01});
+// Star background (giảm số lượng cho mượt)
+for(let i=0;i<80;i++){
+  stars.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    radius:Math.random()*1.2+0.5,
+    alpha:Math.random(),
+    delta:Math.random()*0.015+0.005
+  });
 }
 
 // Firework class
 class Firework {
   constructor(sx, sy, tx, ty) {
-    this.x = sx;
-    this.y = sy;
-    this.tx = tx;
-    this.ty = ty;
+    this.x = sx; this.y = sy;
+    this.tx = tx; this.ty = ty;
     this.angle = Math.atan2(ty - sy, tx - sx);
-    this.speed = 7 + Math.random()*3;
+    this.speed = 6 + Math.random()*2;
     this.traveled = 0;
     this.dist = Math.hypot(tx - sx, ty - sy);
     this.brightness = Math.random()*50+50;
@@ -145,25 +171,25 @@ class Particle{
   constructor(x,y,color){
     this.x=x; this.y=y;
     this.color=color;
-    this.speed=Math.random()*6+2;
+    this.speed=Math.random()*4+1.5;
     this.angle=Math.random()*Math.PI*2;
     this.alpha=1;
     this.decay=Math.random()*0.02+0.01;
-    this.gravity=0.05;
-    this.size=Math.random()*3+1;
+    this.gravity=0.03;
+    this.size=Math.random()*2+1;
   }
   update(){
     this.x+=Math.cos(this.angle)*this.speed;
     this.y+=Math.sin(this.angle)*this.speed+this.gravity;
     this.alpha-=this.decay;
-    this.speed*=0.98;
+    this.speed*=0.95;
   }
   draw(){
     ctx.globalAlpha=this.alpha;
     ctx.beginPath();
     ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
     ctx.fillStyle=this.color;
-    ctx.shadowBlur=10;
+    ctx.shadowBlur=6;
     ctx.shadowColor=this.color;
     ctx.fill();
     ctx.globalAlpha=1;
@@ -172,7 +198,7 @@ class Particle{
 
 function createParticles(x,y){
   const colors=['#ff2d95','#ffed00','#2dffea','#ff5500','#aa2dff','#00ff44','#ffffff','#ff007f'];
-  for(let i=0;i<60;i++){
+  for(let i=0;i<40;i++){
     particles.push(new Particle(x,y,colors[Math.floor(Math.random()*colors.length)]));
   }
 }
@@ -197,8 +223,10 @@ function animate(){
   });
   ctx.globalAlpha=1;
 
-  // Launch fireworks
-  if(Math.random()<0.08){ fireworks.push(new Firework(canvas.width/2,canvas.height,Math.random()*canvas.width,Math.random()*canvas.height/2));}
+  // Launch fireworks (giảm tần suất)
+  if(Math.random()<0.05){ 
+    fireworks.push(new Firework(canvas.width/2,canvas.height,Math.random()*canvas.width,Math.random()*canvas.height/2));
+  }
 
   fireworks.forEach((f,i)=>{ if(f.update()) fireworks.splice(i,1); else f.draw(); });
   particles.forEach((p,i)=>{ p.update(); if(p.alpha<=0) particles.splice(i,1); else p.draw(); });
@@ -210,6 +238,14 @@ animate();
 
 // Resize canvas
 window.addEventListener('resize',()=>{ canvas.width=window.innerWidth; canvas.height=window.innerHeight; });
+
+// Music button
+const bgMusic = document.getElementById('bgMusic');
+const musicButton = document.getElementById('musicButton');
+musicButton.addEventListener('click',()=>{
+  if(bgMusic.paused){ bgMusic.play(); musicButton.textContent='🔊'; }
+  else{ bgMusic.pause(); musicButton.textContent='🔈'; }
+});
 </script>
 </body>
 </html>
