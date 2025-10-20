@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chúc 20/10</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    font-family: 'Arial', sans-serif;
+    background: radial-gradient(circle at top, #0a0a1a, #000010, #000);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+  }
+
+  #intro {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.95);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3em;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    z-index: 20;
+  }
+
+  #fireworksCanvas {
+    position: absolute;
+    top: 0; left: 0;
+  }
+
+  #message {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 1s ease;
+  }
+
+  #message.show {
+    display: flex;
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  #message img {
+    width: 200px;
+    margin-top: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.5);
+  }
+
+  #message h1 {
+    font-size: 2.5em;
+    margin: 0;
+    text-shadow: 0 0 15px #fff, 0 0 30px #ff69b4;
+  }
+
+  #message p {
+    font-size: 1.5em;
+    text-shadow: 0 0 10px #fff, 0 0 20px #ff69b4;
+  }
+</style>
+</head>
+<body>
+
+<div id="intro">Happy Women's Day 💐</div>
+<canvas id="fireworksCanvas"></canvas>
+
+<div id="message">
+  <h1>Chúc mừng 20/10!</h1>
+  <p>Chúc chị luôn vui vẻ, bình an và hạnh phúc nha 💐 Không có hoa thật chỉ có hoa tinh thần này thôi hi</p>
+  <img src="hoa.png" alt="Bó hoa tặng 2 chị">
+</div>
+
+<audio id="bgMusic" src="beo.mp3" autoplay loop></audio>
+
+<script>
+// Intro effect
+const intro = document.getElementById('intro');
+intro.style.opacity = 1;
+setTimeout(() => { intro.style.opacity = 0; }, 2500);
+setTimeout(() => { intro.style.display = 'none'; document.getElementById('message').classList.add('show'); }, 4000);
+
+// Canvas setup
+const canvas = document.getElementById('fireworksCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let fireworks = [];
+let particles = [];
+let stars = [];
+
+// Star background
+for(let i=0;i<200;i++){
+  stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,radius:Math.random()*1.5+0.5,alpha:Math.random(),delta:Math.random()*0.02+0.01});
+}
+
+// Firework class
+class Firework {
+  constructor(sx, sy, tx, ty) {
+    this.x = sx;
+    this.y = sy;
+    this.tx = tx;
+    this.ty = ty;
+    this.angle = Math.atan2(ty - sy, tx - sx);
+    this.speed = 7 + Math.random()*3;
+    this.traveled = 0;
+    this.dist = Math.hypot(tx - sx, ty - sy);
+    this.brightness = Math.random()*50+50;
+  }
+  update() {
+    let vx = Math.cos(this.angle) * this.speed;
+    let vy = Math.sin(this.angle) * this.speed;
+    this.x += vx; this.y += vy; this.traveled += this.speed;
+    if(this.traveled >= this.dist){ createParticles(this.tx,this.ty); return true;}
+    return false;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,3,0,Math.PI*2);
+    ctx.fillStyle=`hsl(${Math.random()*360},100%,${this.brightness}%)`;
+    ctx.fill();
+  }
+}
+
+// Particle class
+class Particle{
+  constructor(x,y,color){
+    this.x=x; this.y=y;
+    this.color=color;
+    this.speed=Math.random()*6+2;
+    this.angle=Math.random()*Math.PI*2;
+    this.alpha=1;
+    this.decay=Math.random()*0.02+0.01;
+    this.gravity=0.05;
+    this.size=Math.random()*3+1;
+  }
+  update(){
+    this.x+=Math.cos(this.angle)*this.speed;
+    this.y+=Math.sin(this.angle)*this.speed+this.gravity;
+    this.alpha-=this.decay;
+    this.speed*=0.98;
+  }
+  draw(){
+    ctx.globalAlpha=this.alpha;
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fillStyle=this.color;
+    ctx.shadowBlur=10;
+    ctx.shadowColor=this.color;
+    ctx.fill();
+    ctx.globalAlpha=1;
+  }
+}
+
+function createParticles(x,y){
+  const colors=['#ff2d95','#ffed00','#2dffea','#ff5500','#aa2dff','#00ff44','#ffffff','#ff007f'];
+  for(let i=0;i<60;i++){
+    particles.push(new Particle(x,y,colors[Math.floor(Math.random()*colors.length)]));
+  }
+}
+
+// Animate
+function animate(){
+  // Background gradient + stars
+  const grad = ctx.createRadialGradient(canvas.width/2,canvas.height/2,0,canvas.width/2,canvas.height/2,canvas.height);
+  grad.addColorStop(0,'#0a0a1a'); grad.addColorStop(0.5,'#000010'); grad.addColorStop(1,'#000');
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  
+  // Draw stars
+  stars.forEach(s=>{
+    ctx.globalAlpha=s.alpha;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.radius,0,Math.PI*2);
+    ctx.fillStyle="#fff"; ctx.fill();
+    s.alpha+=s.delta;
+    if(s.alpha>1){s.alpha=1;s.delta*=-1;}
+    if(s.alpha<0){s.alpha=0;s.delta*=-1;}
+  });
+  ctx.globalAlpha=1;
+
+  // Launch fireworks
+  if(Math.random()<0.08){ fireworks.push(new Firework(canvas.width/2,canvas.height,Math.random()*canvas.width,Math.random()*canvas.height/2));}
+
+  fireworks.forEach((f,i)=>{ if(f.update()) fireworks.splice(i,1); else f.draw(); });
+  particles.forEach((p,i)=>{ p.update(); if(p.alpha<=0) particles.splice(i,1); else p.draw(); });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+// Resize canvas
+window.addEventListener('resize',()=>{ canvas.width=window.innerWidth; canvas.height=window.innerHeight; });
+</script>
+</body>
+</html>
